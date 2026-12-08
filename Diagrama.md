@@ -3,18 +3,37 @@
 classDiagram
 
 namespace models["Modelos"] {
+	class Universidad {
+		-String nombre
+	}
 	class Carrera {
 		-String nombre
-		+setCondInscripcion(CondInscripcion condicion) void
 		+inscribirAlumno(Alumno alumno) boolean
 	}
 	class Materia {
 		-String nombre
 	}
+	class Alumno {
+		-String nombre
+		-String apellido
+		-int dni
+	}
+	class Cursada {
+		-int anio
+		-int cuatrimestre
+	}
+	class PlanDeEstudio {
+	}
 }
+Universidad "1..n"*-- Carrera : carreras
+Universidad "1..n"*-- Alumno : alumnos
 Carrera "1..n"*-- Materia : materias
+Carrera "1"*-- PlanDeEstudio : plan_de_estudio
 Materia "0..n"o-- Materia : tiene_correlativa 
-
+Alumno "1..n"o-- Carrera : carrera
+Alumno "0..n"o-- Materia : materias
+Cursada "1"o-- Materia : materia
+Cursada "1"o-- Alumno : alumno
 
 namespace models.strategy["Patron de Estrategia"] {
 	class CondInscripcion {
@@ -53,53 +72,53 @@ CondInscripcion <|-- CondInscripcionB
 CondInscripcion <|-- CondInscripcionC
 CondInscripcion <|-- CondInscripcionD
 CondInscripcion <|-- CondInscripcionE
-Carrera "1"o-- CondInscripcion : condInscripcion
+PlanDeEstudio "1"o-- CondInscripcion : condInscripcion
 
 namespace models.states["Patron de Estado"] {
-	class Cursada {
+	class EstadoCursada {
 		<<interface>>
 		+getInstance()* Cursada
 		+cargarParcial(Alumno a, int n)* bool
 		+cargarFinal(Alumno a, int n)* bool
 	}
-	class CursadaInscripta {
+	class EstadoInscripto {
 		+getInstance() Cursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
-	class ParcialAprobado {
+	class EstadoParcialAprobado {
 		+getInstance() Cursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
-	class ParcialDesaprobado {
+	class EstadoParcialDesaprobado {
 		+getInstance() Cursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
-	class CursadaRegularizada {
+	class EstadoRegularizado {
 		+getInstance() Cursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
-	class CursadaDesaprobada {
+	class EstadoDesaprobado {
 		+getInstance() Cursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
-	class CursadaPromocionada {
+	class EstadoPromocionado {
 		+getInstance() Cursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
 }
-Cursada <|-- CursadaInscripta
-Cursada <|-- ParcialAprobado
-Cursada <|-- ParcialDesaprobado
-Cursada <|-- CursadaRegularizada
-Cursada <|-- CursadaDesaprobada
-Cursada <|-- CursadaPromocionada
-Materia "1"o-- Cursada : estadoCursada
+EstadoCursada <|-- EstadoInscripto
+EstadoCursada <|-- EstadoParcialAprobado
+EstadoCursada <|-- EstadoParcialDesaprobado
+EstadoCursada <|-- EstadoRegularizado
+EstadoCursada <|-- EstadoDesaprobado
+EstadoCursada <|-- EstadoPromocionado
+Cursada "1"o-- EstadoCursada : estadoCursada
 
 namespace views["Vistas"] {
 	class MainWindow {
@@ -112,4 +131,5 @@ namespace controllers["Controladores"] {
 		+String name
 	}
 }
+
 ```
