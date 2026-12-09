@@ -5,13 +5,21 @@ classDiagram
 namespace models["Modelos"] {
 	class Universidad {
 		-String nombre
+		+inscribirAlumno(Alumno a) void
+		+agregarCarrera(Carrera a) void
 	}
 	class Carrera {
+		-int id
 		-String nombre
+		-int duracion
 		+inscribirAlumno(Alumno alumno) boolean
 	}
 	class Materia {
+		-int id
 		-String nombre
+		-boolean optativa
+		-boolean promocionable
+		-int cuatrimestre
 	}
 	class Alumno {
 		-String nombre
@@ -19,21 +27,22 @@ namespace models["Modelos"] {
 		-int dni
 	}
 	class Cursada {
-		-int anio
 		-int cuatrimestre
 	}
 	class PlanDeEstudio {
+		-int id
+		-int cantMinimaOptativas
 	}
 }
-Universidad "1..n"*-- Carrera : carreras
-Universidad "1..n"*-- Alumno : alumnos
 Carrera "1..n"*-- Materia : materias
-Carrera "1"*-- PlanDeEstudio : plan_de_estudio
-Materia "0..n"o-- Materia : tiene_correlativa 
-Alumno "1..n"o-- Carrera : carrera
-Alumno "0..n"o-- Materia : materias
+Carrera "1"o-- PlanDeEstudio : plan_de_estudio
+Materia "0..n"*-- Materia : tiene_correlativa 
+Alumno "1"o-- Carrera : carrera
+Alumno "0..n"*-- Cursada : cursadas
 Cursada "1"o-- Materia : materia
 Cursada "1"o-- Alumno : alumno
+PlanDeEstudio "1..n"*-- Materia : materias_obligatorias
+PlanDeEstudio "0..n"*-- Materia : materias_optativas
 
 namespace models.strategy["Patron de Estrategia"] {
 	class CondInscripcion {
@@ -120,16 +129,9 @@ EstadoCursada <|-- EstadoDesaprobado
 EstadoCursada <|-- EstadoPromocionado
 Cursada "1"o-- EstadoCursada : estadoCursada
 
-namespace views["Vistas"] {
-	class MainWindow {
-		+String name
+namespace models.builders["Constructores"] {
+	class MateriaBuilder {
+		
 	}
 }
-
-namespace controllers["Controladores"] {
-	class InscripcionController {
-		+String name
-	}
-}
-
 ```
