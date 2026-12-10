@@ -4,7 +4,8 @@ classDiagram
 
 namespace models["Modelos"] {
 	class Universidad {
-		-String nombre
+		-Universidad INSTANCE
+		+getInstance() Universidad
 		+inscribirAlumno(Alumno a) void
 		+agregarCarrera(Carrera a) void
 	}
@@ -12,31 +13,45 @@ namespace models["Modelos"] {
 		-int id
 		-String nombre
 		-int duracion
+		-PlanDeEstudio plan_de_estudio
+		-List<Materia> materias
 		+inscribirAlumno(Alumno alumno) boolean
 	}
 	class Materia {
 		-int id
 		-String nombre
+		-int cuatrimestre
 		-boolean optativa
 		-boolean promocionable
-		-int cuatrimestre
+		-List<Materia> correlativas
 	}
 	class Alumno {
 		-String nombre
 		-String apellido
 		-int dni
+		-Carrera carrera
+		-List<Cursada> cursadas
 	}
 	class Cursada {
-		-int cuatrimestre
+		-Materia materia
+		-Alumno alumno
+		-EstadoCursada estado
+		+rendirParcial(float nota)
+		+rendirFinal(float nota)
 	}
 	class PlanDeEstudio {
 		-int id
-		-int cantMinimaOptativas
+		-int cant_optativas
+		-CondInscripcion cond_inscripcion
+		-List<Materia> materias_obligatorias
+		-List<Materia> materias_optativas
 	}
 }
+Universidad --> Carrera : agregarCarrera()
+Universidad --> Alumno : inscribirAlumno()
 Carrera "1..n"*-- Materia : materias
 Carrera "1"o-- PlanDeEstudio : plan_de_estudio
-Materia "0..n"*-- Materia : tiene_correlativa 
+Materia "0..n"o-- Materia : correlativas
 Alumno "1"o-- Carrera : carrera
 Alumno "0..n"*-- Cursada : cursadas
 Cursada "1"o-- Materia : materia
@@ -51,27 +66,27 @@ namespace models.strategy["Patron de Estrategia"] {
 		+getInstance()* CondInscripcion
 	}
 	class CondInscripcionA {
-		+CondInscripcion cond
+		+CondInscripcion INSTANCE
 		+getInstance() CondInscripcion
 		+puedeInscribirse(Alumno a,Materia m) boolean
 	}
 	class CondInscripcionB {
-		+CondInscripcion cond
+		+CondInscripcion INSTANCE
 		+getInstance() CondInscripcion
 		+puedeInscribirse(Alumno a,Materia m) boolean
 	}
 	class CondInscripcionC {
-		+CondInscripcion cond
+		+CondInscripcion INSTANCE
 		+getInstance() CondInscripcion
 		+puedeInscribirse(Alumno a,Materia m) boolean
 	}
 	class CondInscripcionD {
-		+CondInscripcion cond
+		+CondInscripcion INSTANCE
 		+getInstance() CondInscripcion
 		+puedeInscribirse(Alumno a,Materia m) boolean
 	}
 	class CondInscripcionE {
-		+CondInscripcion cond
+		+CondInscripcion INSTANCE 
 		+getInstance() CondInscripcion
 		+puedeInscribirse(Alumno a,Materia m) boolean
 	}
@@ -81,42 +96,48 @@ CondInscripcion <|-- CondInscripcionB
 CondInscripcion <|-- CondInscripcionC
 CondInscripcion <|-- CondInscripcionD
 CondInscripcion <|-- CondInscripcionE
-PlanDeEstudio "1"o-- CondInscripcion : condInscripcion
+PlanDeEstudio "1"o-- CondInscripcion : cond_inscripcion
 
 namespace models.states["Patron de Estado"] {
 	class EstadoCursada {
 		<<interface>>
-		+getInstance()* Cursada
+		+getInstance()* EstadoCursada
 		+cargarParcial(Alumno a, int n)* bool
 		+cargarFinal(Alumno a, int n)* bool
 	}
 	class EstadoInscripto {
-		+getInstance() Cursada
+		+EstadoCursada INSTANCE
+		+getInstance() EstadoCursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
 	class EstadoParcialAprobado {
-		+getInstance() Cursada
+		+EstadoCursada INSTANCE
+		+getInstance() EstadoCursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
 	class EstadoParcialDesaprobado {
-		+getInstance() Cursada
+		+EstadoCursada INSTANCE
+		+getInstance() EstadoCursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
 	class EstadoRegularizado {
-		+getInstance() Cursada
+		+EstadoCursada INSTANCE
+		+getInstance() EstadoCursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
 	class EstadoDesaprobado {
-		+getInstance() Cursada
+		+EstadoCursada INSTANCE
+		+getInstance() EstadoCursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
 	class EstadoPromocionado {
-		+getInstance() Cursada
+		+EstadoCursada INSTANCE
+		+getInstance() EstadoCursada
 		+cargarParcial(Alumno a, int n) bool
 		+cargarFinal(Alumno a, int n) bool
 	}
@@ -127,11 +148,31 @@ EstadoCursada <|-- EstadoParcialDesaprobado
 EstadoCursada <|-- EstadoRegularizado
 EstadoCursada <|-- EstadoDesaprobado
 EstadoCursada <|-- EstadoPromocionado
-Cursada "1"o-- EstadoCursada : estadoCursada
+Cursada "1"o-- EstadoCursada : estado
 
 namespace models.builders["Constructores"] {
 	class MateriaBuilder {
-		
+		-String nombre
+		-int cuatrimestre
+		-boolean optativa
+		-boolean promocionable
+		+esOptativa(boolean optativa)
+		+esPromocionable(boolean promocionable)
+		+agregarCorrelativa(Materia materia)
+		+build() Materia
+	}
+	class PlanEstudioBuilder {
+		-List<Materia> materias_obligatorias
+		-List<Materia> materias_optativas
+		-int cant_optativas
+		-CondInscripcion condicion_inscripcion
+		+agregarMateriaObligatoria(Materia materia)
+		+agregarMateriaOptativa(Materia materia)
+		+cantidadOptativas(int cantidad)
+		+condicionInscripcion(CondInscripcion condicion)
+		+build() PlanDeEstudio
 	}
 }
+MateriaBuilder ..> Materia : crea
+PlanEstudioBuilder ..> PlanDeEstudio : crea
 ```
